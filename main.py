@@ -35,6 +35,23 @@ def add_record():
     print("Record added successfully!")
 
 
+def view_records():
+    conn = sqlite3.connect("northshore.db")
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT * FROM records")
+    rows = cursor.fetchall()
+
+    if len(rows) == 0:
+        print("No records found.")
+    else:
+        print("\n--- Records ---")
+        for row in rows:
+            print(f"ID: {row[0]} | Name: {row[1]} | Age: {row[2]}")
+
+    conn.close()
+
+
 def main():
     create_database()
 
@@ -49,7 +66,7 @@ def main():
         if choice == "1":
             add_record()
         elif choice == "2":
-            print("View records selected")
+            view_records()
         elif choice == "3":
             print("Exiting program...")
             break
