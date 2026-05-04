@@ -19,7 +19,14 @@ def create_database():
 
 def add_record():
     name = input("Enter name: ")
-    age = input("Enter age: ")
+
+    while True:
+        age = input("Enter age: ")
+        if age.isdigit():
+            age = int(age)
+            break
+        else:
+            print("Please enter a valid number for age.")
 
     conn = sqlite3.connect("northshore.db")
     cursor = conn.cursor()
@@ -46,6 +53,7 @@ def view_records():
         print("No records found.")
     else:
         print("\n--- Records ---")
+        print("-" * 30)
         for row in rows:
             print(f"ID: {row[0]} | Name: {row[1]} | Age: {row[2]}")
 
