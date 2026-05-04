@@ -16,6 +16,15 @@ def create_database():
         )
     """)
 
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS inventory (
+            inventory_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            item_name TEXT,
+            warehouse_location TEXT,
+            quantity INTEGER
+        )
+    """)
+
     conn.commit()
     conn.close()
 
@@ -130,6 +139,54 @@ def shipment_status_report():
     conn.close()
 
 
+def add_inventory_item():
+    item_name = input("Enter item name: ")
+    warehouse_location = input("Enter warehouse location: ")
+
+    while True:
+        quantity = input("Enter quantity: ")
+        if quantity.isdigit():
+            quantity = int(quantity)
+            break
+        else:
+            print("Please enter a valid number.")
+
+    conn = sqlite3.connect("northshore.db")
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        INSERT INTO inventory (item_name, warehouse_location, quantity)
+        VALUES (?, ?, ?)
+    """, (item_name, warehouse_location, quantity))
+
+    conn.commit()
+    conn.close()
+
+    print("Inventory item added successfully!")
+
+
+def view_inventory():
+    conn = sqlite3.connect("northshore.db")
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT * FROM inventory")
+    rows = cursor.fetchall()
+
+    if len(rows) == 0:
+        print("No inventory records found.")
+    else:
+        print("\n--- Inventory Records ---")
+        for row in rows:
+            print(
+                f"ID: {row[0]} | "
+                f"Item: {row[1]} | "
+                f"Warehouse: {row[2]} | "
+                f"Quantity: {row[3]}"
+            )
+
+    conn.close()
+
+
 def main():
     create_database()
 
@@ -139,7 +196,9 @@ def main():
         print("2. View shipments")
         print("3. Update shipment status")
         print("4. Shipment status report")
-        print("5. Exit")
+        print("5. Add inventory item")
+        print("6. View inventory")
+        print("7. Exit")
 
         choice = input("Choose an option: ")
 
@@ -152,6 +211,10 @@ def main():
         elif choice == "4":
             shipment_status_report()
         elif choice == "5":
+            add_inventory_item()
+        elif choice == "6":
+            view_inventory()
+        elif choice == "7":
             print("Exiting program...")
             break
         else:
