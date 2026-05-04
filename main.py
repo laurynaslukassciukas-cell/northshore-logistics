@@ -19,6 +19,27 @@ def create_database():
     conn.commit()
     conn.close()
 
+def add_shipment():
+    order_number = input("Enter order number: ")
+    sender_name = input("Enter sender name: ")
+    receiver_name = input("Enter receiver name: ")
+    item_description = input("Enter item description: ")
+
+    status = "In Transit"
+
+    conn = sqlite3.connect("northshore.db")
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        INSERT INTO shipments 
+        (order_number, sender_name, receiver_name, item_description, status)
+        VALUES (?, ?, ?, ?, ?)
+    """, (order_number, sender_name, receiver_name, item_description, status))
+
+    conn.commit()
+    conn.close()
+
+    print("Shipment added successfully!")
 
 def main():
     create_database()
@@ -33,7 +54,7 @@ def main():
         choice = input("Choose an option: ")
 
         if choice == "1":
-            print("Add shipment selected")
+            add_shipment()
         elif choice == "2":
             print("View shipments selected")
         elif choice == "3":
