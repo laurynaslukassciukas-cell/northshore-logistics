@@ -66,6 +66,7 @@ def view_shipments():
 
     conn.close()
 
+
 def update_shipment_status():
     shipment_id = input("Enter shipment ID to update: ")
 
@@ -106,6 +107,29 @@ def update_shipment_status():
 
     conn.close()
 
+
+def shipment_status_report():
+    conn = sqlite3.connect("northshore.db")
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT status, COUNT(*)
+        FROM shipments
+        GROUP BY status
+    """)
+
+    rows = cursor.fetchall()
+
+    if len(rows) == 0:
+        print("No shipment data available for report.")
+    else:
+        print("\n--- Shipment Status Report ---")
+        for row in rows:
+            print(f"{row[0]}: {row[1]} shipment(s)")
+
+    conn.close()
+
+
 def main():
     create_database()
 
@@ -114,7 +138,8 @@ def main():
         print("1. Add shipment")
         print("2. View shipments")
         print("3. Update shipment status")
-        print("4. Exit")
+        print("4. Shipment status report")
+        print("5. Exit")
 
         choice = input("Choose an option: ")
 
@@ -125,6 +150,8 @@ def main():
         elif choice == "3":
             update_shipment_status()
         elif choice == "4":
+            shipment_status_report()
+        elif choice == "5":
             print("Exiting program...")
             break
         else:
