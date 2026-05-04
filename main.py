@@ -25,6 +25,15 @@ def create_database():
         )
     """)
 
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS vehicles (
+            vehicle_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            vehicle_name TEXT,
+            capacity INTEGER,
+            availability TEXT
+        )
+    """)
+
     conn.commit()
     conn.close()
 
@@ -41,7 +50,7 @@ def add_shipment():
     cursor = conn.cursor()
 
     cursor.execute("""
-        INSERT INTO shipments 
+        INSERT INTO shipments
         (order_number, sender_name, receiver_name, item_description, status)
         VALUES (?, ?, ?, ?, ?)
     """, (order_number, sender_name, receiver_name, item_description, status))
@@ -187,6 +196,55 @@ def view_inventory():
     conn.close()
 
 
+def add_vehicle():
+    vehicle_name = input("Enter vehicle name: ")
+
+    while True:
+        capacity = input("Enter capacity: ")
+        if capacity.isdigit():
+            capacity = int(capacity)
+            break
+        else:
+            print("Enter a valid number.")
+
+    availability = input("Enter availability (Available / Unavailable): ")
+
+    conn = sqlite3.connect("northshore.db")
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        INSERT INTO vehicles (vehicle_name, capacity, availability)
+        VALUES (?, ?, ?)
+    """, (vehicle_name, capacity, availability))
+
+    conn.commit()
+    conn.close()
+
+    print("Vehicle added successfully!")
+
+
+def view_vehicles():
+    conn = sqlite3.connect("northshore.db")
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT * FROM vehicles")
+    rows = cursor.fetchall()
+
+    if len(rows) == 0:
+        print("No vehicles found.")
+    else:
+        print("\n--- Vehicles ---")
+        for row in rows:
+            print(
+                f"ID: {row[0]} | "
+                f"Name: {row[1]} | "
+                f"Capacity: {row[2]} | "
+                f"Availability: {row[3]}"
+            )
+
+    conn.close()
+
+
 def main():
     create_database()
 
@@ -198,7 +256,9 @@ def main():
         print("4. Shipment status report")
         print("5. Add inventory item")
         print("6. View inventory")
-        print("7. Exit")
+        print("7. Add vehicle")
+        print("8. View vehicles")
+        print("9. Exit")
 
         choice = input("Choose an option: ")
 
@@ -215,6 +275,10 @@ def main():
         elif choice == "6":
             view_inventory()
         elif choice == "7":
+            add_vehicle()
+        elif choice == "8":
+            view_vehicles()
+        elif choice == "9":
             print("Exiting program...")
             break
         else:
