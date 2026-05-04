@@ -66,6 +66,45 @@ def view_shipments():
 
     conn.close()
 
+def update_shipment_status():
+    shipment_id = input("Enter shipment ID to update: ")
+
+    print("Choose new status:")
+    print("1. In Transit")
+    print("2. Delivered")
+    print("3. Delayed")
+    print("4. Returned")
+
+    status_choice = input("Choose status: ")
+
+    if status_choice == "1":
+        new_status = "In Transit"
+    elif status_choice == "2":
+        new_status = "Delivered"
+    elif status_choice == "3":
+        new_status = "Delayed"
+    elif status_choice == "4":
+        new_status = "Returned"
+    else:
+        print("Invalid status choice.")
+        return
+
+    conn = sqlite3.connect("northshore.db")
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "UPDATE shipments SET status = ? WHERE shipment_id = ?",
+        (new_status, shipment_id)
+    )
+
+    conn.commit()
+
+    if cursor.rowcount == 0:
+        print("No shipment found with that ID.")
+    else:
+        print("Shipment status updated successfully!")
+
+    conn.close()
 
 def main():
     create_database()
@@ -84,7 +123,7 @@ def main():
         elif choice == "2":
             view_shipments()
         elif choice == "3":
-            print("Update shipment status selected")
+            update_shipment_status()
         elif choice == "4":
             print("Exiting program...")
             break
